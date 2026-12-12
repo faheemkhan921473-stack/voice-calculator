@@ -1,4 +1,4 @@
-name: Build Play Store AAB with AdMob
+name: Build Play Store App
 on: [workflow_dispatch, push]
 
 jobs:
@@ -9,22 +9,31 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
-      - uses: android-actions/setup-android@v3
+          java-version: '17'
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Setup Capacitor & AdMob
+      - name: Create App & Add AdMob
         run: |
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
-          mkdir -p www && cp index.html www/
+          cat << 'EOF' > package.json
+          {
+            "name": "voice-calculator",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/cli": "^6.0.0",
+              "@capacitor/android": "^6.0.0",
+              "@capacitor-community/admob": "^6.0.0"
+            }
+          }
+          EOF
+          npm install
+          mkdir -p www
+          cp index.html www/
           npx cap init "Smart Voice Calculator" "com.fkapps.voicecalculator" --web-dir www
           npx cap add android
 
-      - name: Configure AdMob, Mic & Signing Key
-        run: |
           sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.INTERNET"/><application|g' android/app/src/main/AndroidManifest.xml
           sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7292372407381536~6318197887"/></application>|g' android/app/src/main/AndroidManifest.xml
 
@@ -47,16 +56,15 @@ jobs:
                   await AdMob.showInterstitial();
                 }
               });
-            } catch (e) { console.log(e); }
+            } catch (e) {}
           });
           EOF
           sed -i 's|</body>|<script src="admob-init.js"></script></body>|g' www/index.html
           npx cap sync android
 
-          keytool -genkey -v -keystore android/app/release.keystore -alias fkapps -keyalg RSA -keysize 2048 -validity 10000 -storepass fkapps123 -keypass fkapps123 -dname "CN=FK Apps, OU=Dev, O=FK, L=Lucknow, S=UP, C=IN"
-
-      - name: Build Signed APK & Play Store AAB
+      - name: Generate Keystore & Build AAB
         run: |
+          keytool -genkey -v -keystore android/app/release.keystore -alias fkapps -keyalg RSA -keysize 2048 -validity 10000 -storepass fkapps123 -keypass fkapps123 -dname "CN=FK Apps, OU=Dev, O=FK, L=Lucknow, S=UP, C=IN"
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease \
@@ -65,7 +73,7 @@ jobs:
             -Pandroid.injected.signing.key.alias=fkapps \
             -Pandroid.injected.signing.key.password=fkapps123
 
-      - name: Upload App & Keystore
+      - name: Upload Play Store Files
         uses: actions/upload-artifact@v4
         with:
           name: Smart-Voice-Calculator-PlayStore
