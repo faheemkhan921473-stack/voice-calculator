@@ -2,13 +2,13 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Smart Hindi Voice Calculator</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-  body{background:#121212;display:flex;justify-content:center;align-items:center;min-height:100vh;color:#fff;padding:10px}
+  body{background:#121212;display:flex;justify-content:center;align-items:center;min-height:100vh;color:#fff;padding:10px 10px 65px 10px}
   .calc{background:#1e1e1e;width:100%;max-width:380px;border-radius:20px;padding:16px}
-  .disp{background:#262626;padding:14px;border-radius:12px;margin-bottom:14px;text-align:right;min-height:130px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #333}
+  .disp{background:#262626;padding:14px;border-radius:12px;margin-bottom:14px;text-align:right;min-height:125px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #333}
   #status{font-size:13px;color:#4caf50;text-align:left;min-height:20px}
   #exp{font-size:22px;color:#bbb;word-wrap:break-word;min-height:28px}
   #res{font-size:38px;font-weight:bold;color:#fff;word-wrap:break-word}
@@ -75,9 +75,7 @@ let stEl = document.getElementById('status');
 let micBtn = document.getElementById('micBtn');
 let cur = "";
 
-function show() {
-  expEl.innerText = cur.replace(/\*/g, '×').replace(/\//g, '÷');
-}
+function show() { expEl.innerText = cur.replace(/\*/g, '×').replace(/\//g, '÷'); }
 function add(v) { cur += v; show(); }
 function clr() { cur = ""; expEl.innerText = ""; resEl.innerText = "0"; stEl.innerText = "🎤 Mic dabakar bolein..."; }
 function del() { cur = cur.slice(0, -1); show(); }
@@ -112,15 +110,10 @@ function calc() {
 
 function parseHindi(t) {
   let s = t.toLowerCase();
-
-  // Hindi digits (०१२३४५६७८९) ko English (0-9) mein badlein
   const hiDigits = {'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
   s = s.replace(/[०-९]/g, d => hiDigits[d]);
-
-  // Time format (10:00) ko number (10) mein badlein
   s = s.replace(/(\d+):00/g, '$1');
 
-  // Dehati aur Hindi/English shabdon ko math operators mein badlein (PEHLE YE KAREIN)
   s = s.replace(/भाग|भागा|बटा|बटे|हिस्से|bhag|bhaag|bhaga|divide|divided by|by|bata|÷/g, ' / ');
   s = s.replace(/गुणा|गुना|गुने|गुण|guna|gune|gunaa|multiply|multiplied by|into|x|×/g, ' * ');
   s = s.replace(/जोड़|जोड़|जोड़ो|जोड़ो|जोड़ें|जोड़ने|जमा|मिलाकर|प्लस|plus|jod|jodo|jode|jodna|jama|aur|\+/g, ' + ');
@@ -129,81 +122,86 @@ function parseHindi(t) {
   s = s.replace(/दशमलव|पॉइंट|point|dashamlav|dot/g, '.');
   s = s.replace(/\bका\b|\bकी\b|\bके\b|\bka\b|\bki\b|\bke\b/g, ' * ');
 
-  // Special dehati words (aadha, dugna, tiguna, chauguna)
   s = s.replace(/आधा|aadha|adha/g, ' / 2 ');
   s = s.replace(/दोगुना|दुगुना|dugna|doguna/g, ' * 2 ');
   s = s.replace(/तिगुना|tiguna/g, ' * 3 ');
   s = s.replace(/चौगुना|chauguna/g, ' * 4 ');
 
-  // Faltu vakya hatayein
   s = s.replace(/कितना होगा|कितना बनेगा|कितना होता है|कितना हुआ|कितने होंगे|बताओ|बताइए|बराबर|अगर|मुझे|में|से|को|तो|है|हैं|kitna hoga|kitna banega|kitna hota hai|kitna hua|kitne honge|batao|bataiye|barabar|agar|mujhe|mein|me|se|ko|to/g, ' ');
 
-  // Hindi & Hinglish numbers dictionary
   const map = {
-    'शून्य':'0','जीरो':'0','zero':'0','shunya':'0',
-    'एक':'1','ek':'1','one':'1',
-    'दो':'2','do':'2','two':'2',
-    'तीन':'3','teen':'3','three':'3',
-    'चार':'4','char':'4','chaar':'4','four':'4',
-    'पांच':'5','पाँच':'5','panch':'5','paanch':'5','five':'5',
+    'शून्य':'0','जीरो':'0','zero':'0','shunya':'0','एक':'1','ek':'1','one':'1',
+    'दो':'2','do':'2','two':'2','तीन':'3','teen':'3','three':'3',
+    'चार':'4','char':'4','chaar':'4','four':'4','पांच':'5','पाँच':'5','panch':'5','paanch':'5','five':'5',
     'छह':'6','छः':'6','छे':'6','chhah':'6','che':'6','chhe':'6','six':'6',
-    'सात':'7','saat':'7','sat':'7','seven':'7',
-    'आठ':'8','aath':'8','aat':'8','eight':'8',
-    'नौ':'9','nau':'9','no':'9','nine':'9',
-    'दस':'10','das':'10','ten':'10',
+    'सात':'7','saat':'7','sat':'7','seven':'7','आठ':'8','aath':'8','aat':'8','eight':'8',
+    'नौ':'9','nau':'9','no':'9','nine':'9','दस':'10','das':'10','ten':'10',
     'ग्यारह':'11','gyarah':'11','बारह':'12','barah':'12','तेरह':'13','terah':'13',
     'चौदह':'14','chaudah':'14','पंद्रह':'15','pandrah':'15','सोलह':'16','solah':'16',
     'सत्रह':'17','satrah':'17','अठारह':'18','atharah':'18','उन्नीस':'19','unnis':'19',
     'बीस':'20','bees':'20','पच्चीस':'25','pachis':'25','pachchis':'25',
-    'तीस':'30','tees':'30','चालीस':'40','chalis':'40',
-    'पचास':'50','pachas':'50','साठ':'60','saath':'60',
-    'सत्तर':'70','sattar':'70','अस्सी':'80','assi':'80','नब्बे':'90','nabbe':'90',
-    'सौ':'100','sau':'100','so':'100',
-    'हजार':'1000','हज़ार':'1000','hazaar':'1000','hazar':'1000',
-    'लाख':'100000','lakh':'100000'
+    'तीस':'30','tees':'30','चालीस':'40','chalis':'40','पचास':'50','pachas':'50',
+    'साठ':'60','saath':'60','सत्तर':'70','sattar':'70','अस्सी':'80','assi':'80','नब्बे':'90','nabbe':'90',
+    'सौ':'100','sau':'100','so':'100','हजार':'1000','हज़ार':'1000','hazaar':'1000','hazar':'1000','लाख':'100000','lakh':'100000'
   };
 
   s = s.split(/\s+/).map(w => map[w] !== undefined ? map[w] : w).join(' ');
-
-  // Sau, Hazaar, Lakh ko multiply karein (jaise "5 100" -> "500")
   s = s.replace(/(\d+)\s+100\b/g, (m, p) => parseInt(p) * 100);
   s = s.replace(/(\d+)\s+1000\b/g, (m, p) => parseInt(p) * 1000);
   s = s.replace(/(\d+)\s+100000\b/g, (m, p) => parseInt(p) * 100000);
 
-  // Sirf valid math symbols aur numbers rakhein
   return s.replace(/[^0-9+\-*/.%()]/g, '');
 }
 
-function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    stEl.innerText = "⚠️ Voice support nahi hai.";
+function handleSpokenText(txt) {
+  stEl.innerText = '🗣️ Aapne kaha: "' + txt + '"';
+  if (txt.includes('साफ') || txt.includes('मिटा') || txt.toLowerCase().includes('clear') || txt.toLowerCase().includes('saaf')) { clr(); return; }
+  let m = parseHindi(txt);
+  if (m) {
+    cur = m; show();
+    let ans = calc();
+    if (ans !== undefined) speakTxt("उत्तर है " + ans);
+  } else { stEl.innerText = "⚠️ Samajh nahi aaya, dobara bolein."; }
+}
+
+async function startVoice() {
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition) {
+    const { SpeechRecognition } = Capacitor.Plugins;
+    try {
+      const perm = await SpeechRecognition.requestPermissions();
+      if (perm.speechRecognition !== 'granted') {
+        stEl.innerText = "⚠️ Mic permission allow karein.";
+        return;
+      }
+      stEl.innerText = "🔴 Sun raha hoon... Boliye!";
+      micBtn.classList.add('listening');
+      const result = await SpeechRecognition.start({
+        language: "hi-IN",
+        maxResults: 1,
+        prompt: "Bol Kar Hisab Puchhein...",
+        partialResults: false,
+        popup: true
+      });
+      micBtn.classList.remove('listening');
+      if (result && result.matches && result.matches.length > 0) {
+        handleSpokenText(result.matches[0]);
+      } else {
+        stEl.innerText = "⚠️ Awaaz sunai nahi di, dobara bolein.";
+      }
+    } catch (e) {
+      micBtn.classList.remove('listening');
+      stEl.innerText = "⚠️ Dobara mic dabakar bolein.";
+    }
     return;
   }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { stEl.innerText = "⚠️ Voice support nahi hai."; return; }
   const rec = new SR();
   rec.lang = 'hi-IN';
-  rec.interimResults = false;
-  rec.onstart = function() {
-    stEl.innerText = "🔴 Sun raha hoon... Boliye!";
-    micBtn.classList.add('listening');
-  };
-  rec.onresult = function(e) {
-    let txt = e.results[0][0].transcript;
-    stEl.innerText = '🗣️ Aapne kaha: "' + txt + '"';
-    if (txt.includes('साफ') || txt.includes('मिटा') || txt.toLowerCase().includes('clear') || txt.toLowerCase().includes('saaf')) { clr(); return; }
-    let m = parseHindi(txt);
-    if (m) {
-      cur = m; show();
-      let ans = calc();
-      if (ans !== undefined) speakTxt("उत्तर है " + ans);
-    } else {
-      stEl.innerText = "⚠️ Samajh nahi aaya, dobara bolein.";
-    }
-  };
-  rec.onerror = function() {
-    stEl.innerText = "⚠️ Mic error: Dobara try karein.";
-    micBtn.classList.remove('listening');
-  };
+  rec.onstart = function() { stEl.innerText = "🔴 Sun raha hoon... Boliye!"; micBtn.classList.add('listening'); };
+  rec.onresult = function(e) { handleSpokenText(e.results[0][0].transcript); };
+  rec.onerror = function() { stEl.innerText = "⚠️ Mic error: Dobara try karein."; micBtn.classList.remove('listening'); };
   rec.onend = function() { micBtn.classList.remove('listening'); };
   rec.start();
 }
