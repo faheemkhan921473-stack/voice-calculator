@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Create App & Add AdMob
+      - name: Create App & Add AdMob + Voice
         run: |
           cat << 'EOF' > package.json
           {
@@ -24,7 +24,8 @@ jobs:
               "@capacitor/core": "^6.0.0",
               "@capacitor/cli": "^6.0.0",
               "@capacitor/android": "^6.0.0",
-              "@capacitor-community/admob": "^6.0.0"
+              "@capacitor-community/admob": "^6.0.0",
+              "@capacitor-community/speech-recognition": "^6.0.0"
             }
           }
           EOF
