@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Create App & Add AdMob + Voice
+      - name: Create App, Icon & Add AdMob + Voice
         run: |
           cat << 'EOF' > package.json
           {
@@ -26,14 +26,24 @@ jobs:
               "@capacitor/android": "^6.0.0",
               "@capacitor-community/admob": "^6.0.0",
               "@capacitor-community/speech-recognition": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/assets": "^3.0.5"
             }
           }
           EOF
           npm install
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/
+          if [ -f icon.png ]; then
+            cp icon.png assets/icon-only.png
+            cp icon.png assets/icon-foreground.png
+          fi
           npx cap init "Smart Voice Calculator" "com.fkapps.voicecalculator" --web-dir www
           npx cap add android
+          if [ -f icon.png ]; then
+            npx capacitor-assets generate --android || true
+          fi
 
           sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.INTERNET"/><application|g' android/app/src/main/AndroidManifest.xml
           sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7292372407381536~6318197887"/></application>|g' android/app/src/main/AndroidManifest.xml
