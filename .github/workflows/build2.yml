@@ -37,11 +37,11 @@ jobs:
 
           if [ -f icon.png ]; then
             sudo apt-get update && sudo apt-get install -y imagemagick
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
             for dir in android/app/src/main/res/mipmap-*; do
               if [ -d "$dir" ]; then
                 convert icon.png -resize 192x192 "$dir/ic_launcher.png"
                 convert icon.png -resize 192x192 "$dir/ic_launcher_round.png"
-                convert icon.png -resize 192x192 "$dir/ic_launcher_foreground.png"
               fi
             done
           fi
@@ -93,4 +93,3 @@ jobs:
             android/app/build/outputs/apk/release/*.apk
             android/app/build/outputs/bundle/release/*.aab
             android/app/release.keystore
-            
