@@ -1,0 +1,68 @@
+name: Build Play Store AAB with AdMob
+on: [workflow_dispatch, push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Capacitor & AdMob
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          mkdir -p www && cp index.html www/
+          npx cap init "Smart Voice Calculator" "com.fkapps.voicecalculator" --web-dir www
+          npx cap add android
+
+      - name: Configure AdMob & Mic Permission
+        run: |
+          sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.INTERNET"/><application|g' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7292372407381536~6318197887"/></application>|g' android/app/src/main/AndroidManifest.xml
+          
+          cat << 'EOF' > www/admob-init.js
+          document.addEventListener('DOMContentLoaded', async () => {
+            try {
+              const { AdMob, BannerAdSize, BannerAdPosition } = Capacitor.Plugins;
+              await AdMob.initialize();
+              await AdMob.showBanner({
+                adId: 'ca-app-pub-7292372407381536/4600249548',
+                adSize: BannerAdSize.ADAPTIVE_BANNER,
+                position: BannerAdPosition.BOTTOM_CENTER,
+                margin: 0
+              });
+              let count = 0;
+              document.addEventListener('click', async () => {
+                count++;
+                if (count % 6 === 0) {
+                  await AdMob.prepareInterstitial({ adId: 'ca-app-pub-7292372407381536/6868541422' });
+                  await AdMob.showInterstitial();
+                }
+              });
+            } catch (e) { console.log(e); }
+          });
+          EOF
+          sed -i 's|</body>|<script src="admob-init.js"></script></body>|g' www/index.html
+          npx cap sync android
+
+      - name: Build APK & Play Store AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease
+
+      - name: Upload App Files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smart-Voice-Calculator-App
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
